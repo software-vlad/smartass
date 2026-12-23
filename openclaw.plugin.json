@@ -1,0 +1,41 @@
+{
+  "id": "smartass",
+  "name": "Smartass (Chief of Staff & Quartermaster)",
+  "description": "Wakes every N tool calls in an isolated background pass to clean stale memories, enforce workspace order, forge skills from repetition, and keep Soldiers sharp.",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "everyToolCalls": {
+        "type": "integer",
+        "minimum": 5,
+        "default": 30,
+        "description": "Trigger Smartass every N tool calls."
+      },
+      "model": {
+        "type": "string",
+        "default": "omlx/Qwen4-35B-A3B-Uncensored-oQ3e-mtp",
+        "description": "Model used for background Smartass sweeps."
+      },
+      "autoCommit": {
+        "type": "boolean",
+        "default": true,
+        "description": "Automatically git commit workspace changes after Smartass runs."
+      },
+      "deliverSummary": {
+        "type": "boolean",
+        "default": false,
+        "description": "Send a short message to chat when Smartass makes changes (silent by default)."
+      },
+      "maxMemoryLines": {
+        "type": "integer",
+        "minimum": 40,
+        "default": 160,
+        "description": "Target maximum line count for MEMORY.md before aggressive pruning."
+      }
+    }
+  }
+}

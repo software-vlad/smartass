@@ -1,0 +1,11 @@
+{
+  "name": "openclaw-smartass",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Autonomous Chief-of-Staff & Quartermaster plugin: wakes every N tool calls to enforce workspace law & order, curate/prune memory, forge reusable skills, and maintain Soldier hygiene.",
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
