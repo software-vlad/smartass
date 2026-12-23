@@ -1,10 +1,15 @@
-# Smartass 🧠 — Chief of Staff & Quartermaster
+# Smartass 🧠 — The Read-Only Cleanup Crew for AI Agents
 
-**Read-only suggestion engine for OpenClaw.** Wakes every N tool calls, reads the tool-call trace, and tells the Soldier what to clean up. It never acts — it only recommends. The Soldier decides what to apply.
+**Agents accumulate entropy. Someone has to point at it.** Smartass is a read-only cleanup crew: it wakes every N tool calls, reads the tool trace, and recommends MEMORY.md pruning, skill forging, AGENTS.md SOPs, and workspace tidying. It never edits, runs, commits, or acts — it only recommends. The Soldier decides what to apply.
 
-Part of the Zoidberg OpenClaw plugin suite (`~/Code/openclaw_plugins/`): `master_prompt` + `sergeant` + `smartass` + `compaction_elite` + `tool_call_prompt`.
+Built for AI engineers running long autonomous sessions where memory fills with stale debug noise, the same shell dance gets repeated forever, and the same error gets made twice. Built for teams who want agent hygiene without a human babysitting every step. Built for anyone who has watched a workspace turn into a junk drawer.
+
+If you work with agent memory management, agent hygiene, skill automation, workflow automation, prompt engineering, or autonomous LLM agents, Smartass is the cleanup crew. It is deliberately read-only, deliberately quiet by default, and deliberately never touches credentials or config.
+
+**Part of the Zoidberg OpenClaw plugin suite:** `master_prompt` + `sergeant` + `smartass` + `compaction_elite` + `tool_call_prompt`.
 
 ---
+
 
 ## Why this exists
 
@@ -135,3 +140,42 @@ The prompt is read-only by design. The model cannot make tool calls. It can only
 - `sergeant` — mid-run supervisor. Catches drift between Smartass sweeps.
 - `compaction_elite` — replacement summarization provider. Preserves Smartass's cleanup in summaries.
 - `tool_call_prompt` — tool-call output format for uncensored models.
+
+---
+
+## Keywords
+
+Smartass
+OpenClaw plugin
+AI agents
+LLM agents
+LLM
+AI
+agent memory
+memory management
+agent hygiene
+agent maintenance
+skill forging
+automation
+workflow automation
+agent cleanup
+workspace management
+prompt engineering
+prompt
+autonomous agents
+AI tools
+developer tools
+TypeScript
+Node.js
+open source
+self-hosted
+MEMORY.md
+AGENTS.md
+skills
+cleanup
+natural language processing
+NLP
+agent workflow
+OpenClaw
+plugins
+Zoidberg
