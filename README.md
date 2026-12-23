@@ -1,50 +1,43 @@
 # Smartass 🧠 — The Read-Only Cleanup Crew for AI Agents
 
-**Agents accumulate entropy. Someone has to point at it.** Smartass is a read-only cleanup crew: it wakes every N tool calls, reads the tool trace, and recommends MEMORY.md pruning, skill forging, AGENTS.md SOPs, and workspace tidying. It never edits, runs, commits, or acts — it only recommends. The Soldier decides what to apply.
-
-Built for AI engineers running long autonomous sessions where memory fills with stale debug noise, the same shell dance gets repeated forever, and the same error gets made twice. Built for teams who want agent hygiene without a human babysitting every step. Built for anyone who has watched a workspace turn into a junk drawer.
-
-If you work with agent memory management, agent hygiene, skill automation, workflow automation, prompt engineering, or autonomous LLM agents, Smartass is the cleanup crew. It is deliberately read-only, deliberately quiet by default, and deliberately never touches credentials or config.
+**Without it, entropy compounds and nobody notices.** Every long agent session accumulates stale memory, repeated shell dances, avoidable errors, and scratch files. Left alone, the workspace gets harder to read and the same mistakes get re-made — and the cleanup is the last thing anyone does. OpenClaw gives you the tools to work but no crew to tidy. Smartass is that crew: it wakes every N tool calls, reads the trace, and recommends what to prune, what to turn into a skill, what to turn into an SOP, and what to tidy. It never edits, runs, or commits — it only recommends. If you have ever watched a workspace turn into a junk drawer, you have already needed this.
 
 **Part of the Zoidberg OpenClaw plugin suite:** `master_prompt` + `sergeant` + `smartass` + `compaction_elite` + `tool_call_prompt`.
 
 ---
 
+## What OpenClaw does before — and why that is expensive
 
-## Why this exists
+An agent run is just tool calls. There is no periodic pass that looks at what happened and says "this memory entry is stale, that shell dance should be a skill, you made that error twice, that scratch file is junk." The result is entropy:
 
-Agents accumulate entropy. Over a long session:
-
-- `MEMORY.md` fills with stale debug noise, dead ports, one-off chatter.
-- The same 5-command shell dance gets repeated forever (should be a skill).
-- The same error gets made twice (should be an SOP in `AGENTS.md`).
+- `MEMORY.md` fills with stale debug noise, dead ports, and one-off chatter.
+- The same 5-command shell dance gets repeated forever instead of becoming a tested skill.
+- The same error gets made twice instead of becoming an SOP in `AGENTS.md`.
 - Scratch files and temp scripts pile up.
-- The developer never notices because they are busy.
+- Nobody notices, because cleanup is invisible until it is a crisis.
 
-Smartass is the cleanup crew. It wakes up every N tool calls, reads what happened, and says "here's what I'd tidy" — then goes back to sleep. It never edits anything. It never commits anything. It only suggests. The Soldier acts.
+The cost is compounding. You pay context reading stale memory every turn, you pay tokens repeating a pattern that could have been a skill, and you pay to fix the same error twice. The workspace also becomes harder to trust — you no longer know what is load-bearing and what is junk.
+
+## What Zoidberg does after — a read-only sweep that suggests, the Soldier acts
+
+`smartass` hooks `after_tool_call` and counts per session. Every `everyToolCalls` (default 30, min 5) it forks a background review with a ring buffer of the last N tool calls (tool, params, ok/fail, truncated output). The review is read-only: the model can only recommend. It outputs exactly one of `NO_OP` or a tight 3-bullet list (what / why / where). The result is steered into the active chat at the next `before_agent_reply`.
+
+Anti-recursion: Smartass never counts its own tool calls. Proposals go to `SMARTASS_PROPOSALS.md`, never to `openclaw.json`.
+
+| | Before | After |
+|---|--------|-------|
+| **Entropy** | Accumulates silently | Sweeps every N tool calls |
+| **Who acts** | Nobody | Smartass recommends; Soldier decides |
+| **Safety** | Risk of touching config | Read-only; never edits/runs/commits |
+| **Memory** | Fills with noise | Pruning suggestions (target 160 lines) |
+| **Skills** | Repeated dance forever | Repetition flagged for SKILL.md |
+| **Delivery** | Invisible | Steered into chat when it changes something |
 
 ---
 
-## How it works
+## Why everyone needs it — not just power users
 
-1. **Count** — `after_tool_call` hook fires on every tool call. Smartass increments a per-session counter and appends a compact trace entry (tool name, params, ok/fail, truncated output).
-2. **Trigger** — every `everyToolCalls` (default 30, min 5) calls, Smartass forks a background review.
-3. **Analyze** — the fork reads the trace and produces either `NO_OP` (nothing to do) or a tight 3-bullet list: what / why / where.
-4. **Deliver** — the result is steered into the active chat at the next `before_agent_reply` via `steerActiveRun` with a fresh idempotency key.
-
-### Anti-recursion guard
-
-Smartass never counts its own tool calls. Session keys containing "smartass" are skipped. This prevents infinite loops of Smartass reviewing Smartass.
-
-### Read-only contract
-
-Smartass **never**:
-- edits, creates, or deletes any file
-- runs any command
-- commits anything
-- makes tool calls
-
-It **only** recommends. Proposals go to `SMARTASS_PROPOSALS.md`, never to `openclaw.json`. It never touches credentials, tokens, or `.env` secrets.
+Agent hygiene is not a nice-to-have — it is what keeps the next session cheap. If your memory file is full of old debug noise, you are paying to read it every time. If the same dance repeats, you are paying to rediscover it. If the same error repeats, you are paying to repair it. Smartass is the crew that points at it without touching anything, which makes it safe to run constantly. Anyone who runs an agent for more than a few minutes hits entropy; the only question is whether someone points at it.
 
 ---
 
@@ -57,7 +50,7 @@ It **only** recommends. Proposals go to `SMARTASS_PROPOSALS.md`, never to `openc
 | `openclaw.plugin.json` | Plugin manifest. |
 | `package.json` | Package metadata. |
 
-**Note:** Unlike the other plugins, Smartass has a `build.py` because it owns config registration. The build script syncs source → deployed copy, backs up `openclaw.json`, and writes config entries. Never edit `~/.openclaw/plugins/smartass/` directly — always edit `~/Code/openclaw_plugins/smartass/` and run `build.py`.
+**Note:** Smartass has `build.py` because it owns config registration. The build script syncs source → deployed copy, backs up `openclaw.json`, and writes config entries. Never edit `~/.openclaw/plugins/smartass/` directly — always edit `~/Code/openclaw_plugins/smartass/` and run `build.py`.
 
 ---
 
@@ -108,17 +101,12 @@ All three should report "files are identical."
 
 ---
 
-## The Smartass Prompt
+## Where it lives
 
-Smartass uses a built-in prompt (embedded in `index.ts` via `buildSmartassPrompt`). It instructs the model to:
-
-1. Read the trace (tool calls, params, ok/fail, truncated output).
-2. Spot: stale MEMORY.md entries, repeated patterns worth a skill, repetitive watchers worth an automation, avoidable errors worth an SOP, stray scratch files.
-3. Output exactly one of:
-   - `NO_OP` — nothing worth flagging.
-   - A tight 3-bullet list: what / why / where.
-
-The prompt is read-only by design. The model cannot make tool calls. It can only recommend.
+- **Canonical source:** `~/Code/openclaw_plugins/smartass/`
+- **Deployed copy:** `~/.openclaw/plugins/smartass/`
+- **Deploy command:** `python3 ~/Code/openclaw_plugins/smartass/build.py`
+- **Rule:** edit canonical, run build, verify with `diff -q`.
 
 ---
 
@@ -127,7 +115,6 @@ The prompt is read-only by design. The model cannot make tool calls. It can only
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Smartass never triggers | `everyToolCalls` too high or 0 | Lower the value; check `openclaw.json` config |
-| Smartass counts its own calls | Anti-recursion guard failed | Ensure session key contains "smartass" |
 | Suggestions never appear in chat | Delivery hook not firing | Check `before_agent_reply` is registered; reload plugin |
 | `openclaw.json` stale after edit | Editing deployed copy instead of source | Always edit `~/Code/openclaw_plugins/smartass/`, then run `build.py` |
 | Build script fails | `openclaw.json` missing | Ensure OpenClaw is installed and configured |
@@ -141,41 +128,10 @@ The prompt is read-only by design. The model cannot make tool calls. It can only
 - `compaction_elite` — replacement summarization provider. Preserves Smartass's cleanup in summaries.
 - `tool_call_prompt` — tool-call output format for uncensored models.
 
+Smartass is the cleanup crew; it never acts, so the Soldier stays in charge.
+
 ---
 
 ## Keywords
 
-Smartass
-OpenClaw plugin
-AI agents
-LLM agents
-LLM
-AI
-agent memory
-memory management
-agent hygiene
-agent maintenance
-skill forging
-automation
-workflow automation
-agent cleanup
-workspace management
-prompt engineering
-prompt
-autonomous agents
-AI tools
-developer tools
-TypeScript
-Node.js
-open source
-self-hosted
-MEMORY.md
-AGENTS.md
-skills
-cleanup
-natural language processing
-NLP
-agent workflow
-OpenClaw
-plugins
-Zoidberg
+Smartass, OpenClaw plugin, AI agents, LLM agents, LLM, AI, agent memory, memory management, agent hygiene, agent maintenance, skill forging, automation, workflow automation, agent cleanup, workspace management, prompt engineering, prompt, autonomous agents, AI tools, developer tools, TypeScript, Node.js, open source, self-hosted, MEMORY.md, AGENTS.md, skills, cleanup, natural language processing, NLP, agent workflow, OpenClaw, plugins, Zoidberg
